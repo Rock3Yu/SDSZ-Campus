@@ -1,11 +1,13 @@
 # 实验 · 夏日午后
 
+在线版：<https://rock3yu.com/SDSZ-Campus/>（推送到 main 后自动发布）
+
 北师大实验中学本部（西城区二龙路 14 号）的可漫步 3D 复刻。Three.js + Vite，纯前端，所有模型都由代码生成。这一版只有室外。
 
 ```bash
 npm install
 npm run dev      # 本地开发
-npm run build    # 输出到 dist/，放到任意静态托管的根路径即可
+npm run build    # 输出到 dist/，放到任意静态托管的任意路径即可
 ```
 
 操作：WASD / 方向键走动，Shift 跑，空格跳，拖动转视角，滚轮远近，M 地图，C 换校服，T 切换午后/傍晚，P 拍照（回车按快门）。触屏左半边走路、右半边转视角。
