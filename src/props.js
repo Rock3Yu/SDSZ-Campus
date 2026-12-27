@@ -3,6 +3,7 @@ import { K, paint } from './materials.js';
 import { LAMPS } from './dusk.js';
 import { V, win, rng } from './geo.js';
 import { hedge } from './nature.js';
+import { buildNameWall } from './namewall.js';
 import { TRACK } from './ground.js';
 
 const FONT = '"Ma Shan Zheng","STKaiti","KaiTi",serif';
@@ -52,8 +53,7 @@ export function buildProps(b, ph, scene, forest) {
   fenceWall(b, ph, [[-147.4, -5.5], [-147.4, -50], [-141, -53.6], [52, -53.4]], { style: 'rail' });
   fenceWall(b, ph, [[60.5, -49.4], [74.7, -46], [107, -38.4], [125, -36.6], [125, -11], [141.5, -10], [141.5, -3], [158.6, -3]]); fenceWall(b, ph, [[158.6, -37], [187.4, -37]]); fenceWall(b, ph, [[187.4, 67], [158, 66], [70, 60.4], [0, 55.4], [-147.4, 53.6]]); fenceWall(b, ph, [[-147.4, 53.6], [-147.4, 20.5]], { style: 'rail' });
   // ── west gate: black name wall, guard room, lattice gate, bollards
-  b.box(-148.6, 0, -19.6, -147.9, 2.9, -5.2, '#33363a'); b.box(-148.75, 0, -19.8, -147.75, .3, -5, '#4a4d50'); ph.rect(-148.7, -19.8, -147.8, -5, 2.9);
-  plane(scene, textTexture('北京师范大学附属实验中学', { color: '#e3bf74' }), -148.64, 1.72, -12.4, -Math.PI / 2, 1.12); hedge(b, -150.2, -19.4, -149.1, -5.6, .8, r); ph.rect(-150.2, -19.4, -149.1, -5.6, .8);
+  buildNameWall(b, ph, scene);
   b.box(-147, 0, 13.6, -141.4, 3.4, 20.6, '#a3584a', K.BRICK); b.box(-147.6, 3.4, 13, -140.8, 3.8, 21.2, '#ece3d0', K.PLAIN, { noBottom: false }); ph.rect(-147, 13.6, -141.4, 20.6, 4); b.wall('N', -147, 13.6, -141.4, 20.6, () => { win(b, .5, 1, 2.6, 1.7, { cols: 3, frame: '#33363a' }); win(b, 3.6, .1, 1.3, 2.6, { cols: 1, frame: '#33363a' }); }); b.wall('E', -147, 13.6, -141.4, 20.6, () => win(b, 1.5, 1, 4, 1.7, { cols: 3, frame: '#33363a' })); b.wall('W', -147, 13.6, -141.4, 20.6, () => win(b, 1.5, 1, 4, 1.7, { cols: 3, frame: '#33363a' }));
   for (let z = 9.2; z < 13.2; z += .32) { b.box(-147.45, .15, z, -147.38, 1.8, z + .06, '#2f3236'); } for (const y of [.15, .95, 1.75]) b.box(-147.47, y, 9.2, -147.36, y + .08, 13.6, '#2f3236'); ph.rect(-147.6, 9.1, -147.2, 13.6, 1.9);
   for (let i = 0; i < 9; i++) { const z = -4 + i * 1.65; b.cyl(-150.8, z, 0, .92, .13, .13, 10, '#c3c6c2'); b.cyl(-150.8, z, .74, .84, .135, .135, 10, '#d9543f'); ph.circle(-150.8, z, .15, .95); }

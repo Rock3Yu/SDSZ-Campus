@@ -1,6 +1,6 @@
 /** x,z = where the stamp floats; face = heading (rad) to look at after a map jump */
 export const LANDMARKS = [
-  { id: 'gate', name: '西门', x: -139.5, z: 3, face: Math.PI / 2, text: '二龙路 14 号。黑色石墙上写着校名，进门右手边是拾缘，左手边就是四会堂。' },
+  { id: 'gate', name: '西门', x: -139.5, z: 3, face: Math.PI / 2, text: '二龙路 14 号。黑色石墙上是金色的校名，墙前坐着两只穿校服的小熊。进门右手边是拾缘，左手边就是四会堂。' },
   { id: 'motto', name: '校训墙', x: -123.6, z: -3.2, face: -Math.PI / 2, text: '操场西侧围网上挂着八块牌子：诚信、严谨、求是、拓新，正中是校徽。' },
   { id: 'sihui', name: '四会堂', x: -121, z: -23.4, face: Math.PI, text: '红砖楼西南角立着一座套着金属圆环的塔，从二龙路上远远就能看见。' },
   { id: 'gym', name: '体育馆', x: -44, z: -23.2, face: Math.PI, text: '楼里有泳池、体操房和球场。屋顶一圈白色格栅，墙上探出两个玻璃飘窗。' },
