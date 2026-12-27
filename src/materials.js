@@ -48,12 +48,13 @@ export function paint({ wind = 0, map = null, side = THREE.FrontSide, fade = fal
       .replace('#include <common>', `#include <common>
         varying float vKind; varying vec3 vWP; varying vec3 vWN;
         uniform vec3 uFog, uFogWarm, uSun; uniform float uTime, uDusk;
-        float gMask = 0.; float gNL = 0.; ${NOISE}`)
+        float gMask = -1.; float gNL = 0.; ${NOISE}`)
       .replace('#include <lights_lambert_pars_fragment>', `#include <lights_lambert_pars_fragment>
         void RE_Direct_Paint( const in IncidentLight L, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in LambertMaterial mat, inout ReflectedLight r ){
           gNL = dot(n, L.direction);
           float wob = (vnoise(vWP.xz*2.3+vWP.y*1.9)-.5)*.42 + (vnoise(vWP.xz*9.+vWP.y*7.)-.5)*.16;
-          gMask = smoothstep(.0,.09,gNL) * smoothstep(.40,.60, L.color.r + wob*step(.02,L.color.r)*step(L.color.r,.98));
+          float m = smoothstep(.0,.09,gNL) * smoothstep(.40,.60, L.color.r + wob*step(.02,L.color.r)*step(L.color.r,.98));
+          gMask = gMask < 0. ? m : min(gMask, m); // one sun, two shadow maps: what stands still and what moves
         }
         #undef RE_Direct
         #define RE_Direct RE_Direct_Paint`)
@@ -149,7 +150,7 @@ export function paint({ wind = 0, map = null, side = THREE.FrontSide, fade = fal
 
 export function skyMaterial(cloudTex) {
   return new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, depthTest: false, toneMapped: false,
+    side: THREE.BackSide, depthWrite: false, toneMapped: false,
     uniforms: { ...shared, uClouds: { value: cloudTex } },
     vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position,1.); gl_Position = p.xyww; }`,
     fragmentShader: `varying vec3 vD; uniform sampler2D uClouds; uniform float uTime, uDusk; uniform vec3 uSun; ${NOISE}

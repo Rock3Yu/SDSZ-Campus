@@ -11,7 +11,7 @@ export class Quality {
     // the shortest interval that shows up three times running is the refresh rate; it drifts up slowly if the display changes
     this.beat = Math.min(this.beat * 1.0002, Math.max(raw, this.a, this.b, 1 / 165)); this.a = this.b; this.b = raw;
     this.t += raw; this.avg += (raw - this.avg) * .05;
-    const late = Math.min(1 / 38, this.beat * 1.5); this.slow = raw > late ? this.slow + raw : Math.max(0, this.slow - raw * .5);
+    const late = Math.min(1 / 38, this.beat * 1.35); this.slow = raw > late ? this.slow + raw : Math.max(0, this.slow - raw * .5);
     this.good = raw < late ? this.good + raw : Math.max(0, this.good - .3);
     if (this.slow > 1.2 && this.t > this.hold) {
       this.slow = this.good = 0;

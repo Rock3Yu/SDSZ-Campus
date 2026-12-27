@@ -15,6 +15,7 @@ import { Crowd } from './npc.js';
 import { Sound } from './audio.js';
 import { LANDMARKS } from './landmarks.js';
 import { Quality } from './quality.js';
+import { gpuName, gpuHint } from './gpu.js';
 import { setDusk, lampGlow } from './dusk.js';
 import { capture, print, postcard, save, today, POSES } from './photo.js';
 
@@ -22,11 +23,16 @@ const $ = (s) => document.querySelector(s), clamp = THREE.MathUtils.clamp;
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('sdsz.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('sdsz.' + k, JSON.stringify(v)); } catch { /* private mode */ } } };
 
 const canvas = $('#view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-const quality = new Quality(Math.min(devicePixelRatio || 1, 2)); renderer.setPixelRatio(quality.ratio);
+const quality = new Quality(Math.min(devicePixelRatio || 1, 1.75)); renderer.setPixelRatio(quality.ratio);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+{ const n = gpuName(renderer.getContext()), p = $('#gpu'); if (n) { p.textContent = `当前显卡：${n}。${gpuHint(n)}`; p.hidden = false; } }
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .2, 1400), ph = new Physics(), sound = new Sound();
-const sun = new THREE.DirectionalLight('#ffffff', 1), coarse = matchMedia('(pointer:coarse)').matches, SR = 85, SM = coarse ? 2048 : 4096;
-sun.castShadow = true; sun.shadow.mapSize.set(SM, SM); Object.assign(sun.shadow.camera, { left: -SR, right: SR, top: SR, bottom: -SR, near: 1, far: 420 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.radius = 1.4; scene.add(sun, sun.target);
+const coarse = matchMedia('(pointer:coarse)').matches;
+// One sun, two shadow maps. Buildings and trees go into a large one that covers the whole campus and is drawn once;
+// people and balls go into a small one that is redrawn every frame. The shader takes the darker of the two.
+const lamp = (r, px, py, before) => { const l = new THREE.DirectionalLight('#ffffff', 1), s = l.shadow, u = s.updateMatrices; l.castShadow = true; s.autoUpdate = false; s.mapSize.set(px, py); Object.assign(s.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 420 }); s.bias = -.0006; s.normalBias = .05; s.radius = 1.4; l.step = r * 2 / px; l.k = -1; s.updateMatrices = function (q) { before(); u.call(this, q); }; scene.add(l, l.target); return l; };
+const stills = [], movers = [], cast = (still) => { if (still) { movers.length = 0; scene.traverse(o => { if (o.castShadow && o.isMesh && !o.userData.still) movers.push(o); }); } for (const o of movers) o.castShadow = !still; if (!still) movers.length = 0; for (const o of stills) o.castShadow = still; };
+const big = Math.min(coarse ? 4096 : 8192, renderer.capabilities.maxTextureSize), sun = lamp(1, big, Math.round(big * .44), () => cast(true)), sun2 = lamp(48, coarse ? 1024 : 2048, coarse ? 1024 : 2048, () => { if (stills[0]?.castShadow) cast(false); });
 
 const keys = {}, look = { yaw: Math.PI / 2, pitch: .17, dist: 5.4, cur: 5.4, idle: 9 }, stick = { x: 0, y: 0 };
 const P = { pos: new THREE.Vector3(-137.4, 0, -4.6), vy: 0, air: false, face: Math.PI / 2, speed: 0 };
@@ -35,8 +41,8 @@ let me, crowd, props, playing = false, stamps = [], got = new Set(store.get('sta
 async function build() {
   await Promise.race([document.fonts.load('64px "Ma Shan Zheng"', '四会堂实验'), new Promise(r => setTimeout(r, 4000))]);
   const pause = () => new Promise(r => setTimeout(r, 0)), step = async (t) => { $('#start').textContent = t; await pause(); };
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), skyMaterial(cloudTexture())); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
-  const mat = paint(), put = (b, cast = true) => { for (const g of b.tiles()) { const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; scene.add(m); } }, signs = [], forest = new Forest(scene);
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), skyMaterial(cloudTexture())); sky.frustumCulled = false; sky.renderOrder = 1; /* last, so only the visible part is painted */ scene.add(sky);
+  const mat = paint(), put = (b, cast = true) => { for (const g of b.tiles()) { const m = new THREE.Mesh(g, mat); m.castShadow = m.userData.still = cast; m.receiveShadow = true; scene.add(m); } }, signs = [], forest = new Forest(scene);
   await step('正在铺操场…'); const gb = new Builder(); buildGround(gb); put(gb, false);
   await step('正在砌红砖…'); const cb = new Builder(); buildCampus(cb, ph, signs); put(cb);
   for (const s of signs) { const t = textTexture(s.text, { color: s.color }), g = new THREE.PlaneGeometry(s.h * t.userData.ratio, s.h); g.setAttribute('kind', new THREE.Float32BufferAttribute(new Float32Array(4), 1)); const m = new THREE.Mesh(g, paint({ map: t, vertexColors: false, sign: true })); m.position.set(s.x, s.y, s.z); m.rotation.y = s.ry; m.receiveShadow = true; scene.add(m); }
@@ -46,9 +52,9 @@ async function build() {
   // floating stamps
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#c8372d'; g.beginPath(); g.roundRect(6, 6, 116, 116, 16); g.fill(); g.strokeStyle = '#fff4df'; g.lineWidth = 5; g.strokeRect(19, 19, 90, 90); g.fillStyle = '#fff4df'; g.font = '78px "Ma Shan Zheng",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('印', 64, 68); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   stamps = LANDMARKS.map(l => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.72, .72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, fog: false })); m.position.set(l.x, 1.5, l.z); m.visible = !got.has(l.id); scene.add(m); return { l, m, pop: 0 }; });
-  renderer.compile(scene, camera);
+  scene.traverse(o => { if (o.userData.still) stills.push(o); }); renderer.compile(scene, camera);
   // draw everything once now, so nothing has to be sent to the graphics card in the middle of a run
-  const culled = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints)) { culled.push(o); o.frustumCulled = false; } }); light(); renderer.render(scene, camera); culled.forEach(o => o.frustumCulled = true); renderer.shadowMap.autoUpdate = false;
+  const culled = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints)) { culled.push(o); o.frustumCulled = false; } }); light(); renderer.render(scene, camera); culled.forEach(o => o.frustumCulled = true);
   count(); buildMap(); const s = $('#start'); s.textContent = got.size ? '继续逛' : '进校门'; s.disabled = false;
 }
 
@@ -95,7 +101,7 @@ function snap() {
 /** the visitor's latest photo, or the view from the west gate when there is none */
 async function picture() {
   if (photo) return photo; const u = store.get('photo', null); if (u) { const i = new Image(); i.src = u; try { await i.decode(); return photo = i; } catch { /* unreadable: fall through */ } }
-  const cam = new THREE.PerspectiveCamera(50, 1, .2, 1400), v = me.root.visible; cam.position.set(-146.4, 2.5, 8.4); cam.lookAt(-122.5, 9.4, -24); me.root.visible = false; light(-112, -18); renderer.shadowMap.needsUpdate = true; const c = shoot(1010, 1080, cam); me.root.visible = v; shadeT = 1; return c;
+  const cam = new THREE.PerspectiveCamera(50, 1, .2, 1400), v = me.root.visible; cam.position.set(-146.4, 2.5, 8.4); cam.lookAt(-122.5, 9.4, -24); me.root.visible = false; light(-112, -18); const c = shoot(1010, 1080, cam); me.root.visible = v; return c;
 }
 async function openCard() { toCard = false; await document.fonts.load('64px "Ma Shan Zheng"', '实验'); const when = store.get('done', null) || today(); store.set('done', when); const inp = $('#c-text'); if (!inp.value) inp.value = store.get('message', ''); postcard(cardCanvas, { picture: await picture(), names: LANDMARKS.map(l => l.short || l.name), message: inp.value.trim(), date: when, eve: photo ? store.get('photoEve', false) : !!eveTo }); $('#post img').src = cardCanvas.toDataURL('image/jpeg', .9); if ($('#post').hidden) sheet('post'); }
 let typing; $('#c-text').oninput = e => { store.set('message', e.target.value); clearTimeout(typing); typing = setTimeout(openCard, 350); };
@@ -135,7 +141,17 @@ function aim(dt, t) {
   introT = Math.min(1, introT + dt / 1.6); look.idle += dt; head.set(P.pos.x, P.pos.y + 1.52, P.pos.z); const cp = Math.cos(look.pitch), sy = Math.sin(look.yaw), cy = Math.cos(look.yaw), D = look.dist; head.x += -cy * .0; want.set(head.x - sy * cp * D, Math.max(.35, head.y + Math.sin(look.pitch) * D), head.z - cy * cp * D);
   const f = Math.max(.12, ph.cast(head, want)) * D; look.cur += (f - look.cur) * Math.min(1, dt * (f < look.cur ? 22 : 4)); want.sub(head).setLength(Math.max(.7, look.cur)).add(head); const e = 1 - Math.pow(1 - introT, 3); if (introT < 1) camera.position.lerp(want, e); else camera.position.copy(want); const tilt = clamp(-look.pitch * 1.4, 0, .6); camera.lookAt(head.x + sy * 2 * tilt, head.y + tilt * 2.4 + .12, head.z + cy * 2 * tilt); me.root.visible = look.cur > 1.0;
 }
-function light(cx, cz) { const s = SR * 2 / SM, T = playing ? P.pos : camera.position, x = Math.round((cx ?? T.x + (playing ? Math.sin(look.yaw) * 34 : 34)) / s) * s, z = Math.round((cz ?? T.z + (playing ? Math.cos(look.yaw) * 34 : -26)) / s) * s; sun.target.position.set(x, 0, z); sun.position.copy(shared.uSun.value).multiplyScalar(200).add(sun.target.position); }
+const REACH = [-172, 214, -86, 86], ax = new THREE.Vector3(), ay = new THREE.Vector3(), corner = new THREE.Vector3();
+/** aim both suns; the big map is fitted to everywhere one can walk, and redrawn only while the sun itself moves */
+function light(cx, cz) {
+  const T = playing ? P.pos : camera.position, dir = shared.uSun.value, k = shared.uDusk.value, x = cx ?? T.x + (playing ? Math.sin(look.yaw) : 1) * 24, z = cz ?? T.z + (playing ? Math.cos(look.yaw) : -.76) * 24;
+  const at = sun2.target.position.set(Math.round(x / sun2.step) * sun2.step, 0, Math.round(z / sun2.step) * sun2.step); sun2.position.copy(dir).multiplyScalar(200).add(at); sun2.shadow.needsUpdate = true;
+  if (Math.abs(sun.k - k) < .015 && (sun.k === k || (k > 0 && k < 1))) return; sun.k = k;
+  const c = sun.shadow.camera, [x0, x1, z0, z1] = REACH, o = sun.target.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); sun.position.copy(dir).multiplyScalar(220).add(o);
+  ax.set(1, 0, 0).addScaledVector(dir, -dir.x).normalize(); c.up.copy(ay.crossVectors(dir, ax)); let w = 0, h = 0; // long side of the map along the long side of the campus
+  for (const X of [x0, x1]) for (const Y of [0, 34]) for (const Z of [z0, z1]) { corner.set(X, Y, Z).sub(o); w = Math.max(w, Math.abs(corner.dot(ax))); h = Math.max(h, Math.abs(corner.dot(ay))); }
+  Object.assign(c, { left: -w, right: w, top: h, bottom: -h, far: 480 }); c.updateProjectionMatrix(); sun.shadow.needsUpdate = true;
+}
 
 function size() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 62 : 50; camera.updateProjectionMatrix(); } addEventListener('resize', size); size();
 const bubble = $('#bubble'), bp = new THREE.Vector3();
@@ -143,10 +159,12 @@ function talk() {
   const n = crowd.talking; if (n) { bp.set(n.s.root.position.x, n.s.root.position.y + 1.98, n.s.root.position.z).project(camera); if (bubble.textContent !== n.line) bubble.textContent = n.line; bubble.style.transform = `translate(${((bp.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - bp.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; }
   bubble.classList.toggle('on', !!n && bp.z < 1 && Math.abs(bp.x) < 1);
 }
-let last = performance.now(), T = 0, shadeT = 1; // shadows are redrawn about 60 times a second, also on faster displays
+let last = performance.now(), T = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05); tick(dt);
-  if (playing) { const q = quality.frame(raw, P.speed < .1); if (q) { renderer.setPixelRatio(q); size(); } }
+  requestAnimationFrame(frame); const still = !playing || busy();
+  if (now - last < (still ? 26 : 9.5)) return; // 60 a second is plenty on 120 Hz screens, 30 behind a panel or the title
+  const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05); tick(dt);
+  if (!still) { const q = quality.frame(raw, P.speed < .1); if (q) { renderer.setPixelRatio(q); size(); } }
 }
 function tick(dt) {
   T += dt; shared.uTime.value = T; if (playing) move(dt);
@@ -154,7 +172,7 @@ function tick(dt) {
   if (playing && sound.update(dt, P.pos.x, P.pos.z, look.yaw, eve) === 'bell') say(eveTo ? '放学啦' : '下课啦');
   if (framing) { const a = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z) - P.face, w = Math.atan2(Math.sin(a), Math.cos(a)); me.gazeTo = Math.abs(w) < 2 ? clamp(w, -1.1, 1.1) : 0; } else me.gazeTo = 0; me.root.position.copy(P.pos); me.root.rotation.y = P.face; me.update(dt, P.speed, P.air); crowd.update(dt, T, P.pos, playing); props.update(T);
   for (const s of stamps) { if (!s.m.visible) continue; s.m.rotation.y = Math.atan2(camera.position.x - s.l.x, camera.position.z - s.l.z) + Math.sin(T * 1.7 + s.l.x) * .55; s.m.position.y = 1.5 + Math.sin(T * 2 + s.l.z) * .12; if (s.pop) { s.pop += dt * 2.4; s.m.scale.setScalar(1 + s.pop * 1.5); s.m.material.opacity = 1 - s.pop; if (s.pop >= 1) s.m.visible = false; } else if (playing && !framing && Math.hypot(P.pos.x - s.l.x, P.pos.z - s.l.z) < 1.9) collect(s); }
-  aim(dt, T); if ((shadeT += dt) > .0125) { shadeT = 0; light(); renderer.shadowMap.needsUpdate = true; } renderer.render(scene, camera); talk();
+  aim(dt, T); light(); renderer.render(scene, camera); talk();
 }
 build().then(() => { last = performance.now(); requestAnimationFrame(frame); }).catch(e => { console.error(e); $('#start').textContent = '这台设备打不开 3D 画面'; });
 if (import.meta.env.DEV) window.__campus = { P, look, camera, ph, renderer, scene, tick, quality, sound, daytime, frameUp, snap, openCard, strike, shared, crowd: () => crowd, got, keys, start: () => $('#start').click() };
