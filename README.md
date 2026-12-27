@@ -45,20 +45,7 @@ npm run build    # 输出到 dist/，放到任意静态托管的任意路径即�
 
 3. 回到 GitHub，点 Compare & pull request，说明改了什么、依据是什么，最好附一张截图。
 
-一次只改一件事，比较容易看。要改哪个文件，可以看最下面的“代码”一节。
-
-## 版权说明
-
-代码用 [MIT 许可证](LICENSE)：保留署名，就可以自由使用、修改和分发。提交到这里的代码也按 MIT 发布。下面这些**不包括在内**：
-
-- 校名、校徽和校庆徽标属于学校，这里只用来还原校园的样子。
-- `参考资料/` 里的照片、截图和卫星图属于各自的作者或网站，只作对照，不随本项目授权；出处见[来源.md](参考资料/来源.md)。
-- 地图数据 © OpenStreetMap contributors，按 [ODbL](https://www.openstreetmap.org/copyright) 使用，包括由它生成的 `src/data/surroundings.json`。
-- 标题字体 Ma Shan Zheng，按 [OFL](public/fonts/OFL-MaShanZheng.txt) 使用。
-
-画面风格致敬 Vicente Lucendo 的 [Summer Afternoon](https://summer-afternoon.vlucendo.com/)。
-
-如果你是权利人，觉得哪里不合适或希望撤下某项内容，请提 issue。
+一次只改一件事，比较容易看。要改哪个文件，可以看下面的“代码”一节。
 
 ## 参考资料
 
@@ -100,3 +87,16 @@ npm run build    # 输出到 dist/，放到任意静态托管的任意路径即�
 - `nature.js` 树　`city.js` 周边街区　`character.js` / `npc.js` 人物　`landmarks.js` 打卡点和文案
 - `materials.js` 两段式光影和表面纹理　`physics.js` 碰撞　`main.js` 输入、镜头、界面　`quality.js` 自动画质
 - `audio.js` 全部合成的声音：每个地方只有一种环境声，同学走近开口才有说话声，球声只在附近，还有上下课铃　`dusk.js` 傍晚光线和路灯　`photo.js` 拍照和明信片
+
+## 版权说明
+
+代码用 [MIT 许可证](LICENSE)：保留署名，就可以自由使用、修改和分发。提交到这里的代码也按 MIT 发布。下面这些**不包括在内**：
+
+- 校名、校徽和校庆徽标属于学校，这里只用来还原校园的样子。
+- `参考资料/` 里的照片、截图和卫星图属于各自的作者或网站，只作对照，不随本项目授权；出处见[来源.md](参考资料/来源.md)。
+- 地图数据 © OpenStreetMap contributors，按 [ODbL](https://www.openstreetmap.org/copyright) 使用，包括由它生成的 `src/data/surroundings.json`。
+- 标题字体 Ma Shan Zheng，按 [OFL](public/fonts/OFL-MaShanZheng.txt) 使用。
+
+画面风格致敬 Vicente Lucendo 的 [Summer Afternoon](https://summer-afternoon.vlucendo.com/)。
+
+如果你是权利人，觉得哪里不合适或希望撤下某项内容，请提 issue。
