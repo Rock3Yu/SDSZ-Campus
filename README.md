@@ -44,4 +44,4 @@ npm run build    # 输出到 dist/，放到任意静态托管的任意路径即�
 - `eastyard.js` 东小院的房子、大门和院子
 - `nature.js` 树　`city.js` 周边街区　`character.js` / `npc.js` 人物　`landmarks.js` 打卡点和文案
 - `materials.js` 两段式光影和表面纹理　`physics.js` 碰撞　`main.js` 输入、镜头、界面　`quality.js` 自动画质
-- `audio.js` 全部合成的声音：分区域的环境声、跟着球走的音效、上下课铃　`dusk.js` 傍晚光线和路灯　`photo.js` 拍照和明信片
+- `audio.js` 全部合成的声音：每个地方只有一种环境声，同学走近开口才有说话声，球声只在附近，还有上下课铃　`dusk.js` 傍晚光线和路灯　`photo.js` 拍照和明信片

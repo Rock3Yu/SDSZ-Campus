@@ -28,7 +28,7 @@ const RALLY = (() => {
 export class Crowd {
   constructor(scene, ph) {
     this.ph = ph; this.quiet = 0; this.talking = null; this.list = []; const O = ['summer', 'red', 'navy', 'summer', 'summer', 'red'], H = ['pony', 'short', 'long', 'short', 'bun', 'pony'], S = ['#eeb58e', '#f0c19d', '#e2a47c'], B = ['#d8a23d', '#4b6f8d', null, '#b4513f', '#54785f', '#6b5b86'];
-    const add = (x, z, o = {}) => { const i = this.list.length, s = new Student({ outfit: O[i % 6], hair: H[(i * 5 + 1) % 6], skin: S[i % 3], bag: B[(i + 2) % 6], h: .95 + (i * 37 % 10) / 90, ...o }); s.root.position.set(x, 0, z); scene.add(s.root); const n = { s, x, z, hold: 0, mute: 0, say: i, talk: 'walk', ...o }; this.list.push(n); return n; };
+    const add = (x, z, o = {}) => { const i = this.list.length, s = new Student({ outfit: O[i % 6], hair: H[(i * 5 + 1) % 6], skin: S[i % 3], bag: B[(i + 2) % 6], h: .95 + (i * 37 % 10) / 90, ...o }); s.root.position.set(x, 0, z); scene.add(s.root); const n = { s, x, z, hold: 0, mute: 0, say: i, pitch: 205 + i * 47 % 105, talk: 'walk', ...o }; this.list.push(n); return n; };
     PATHS.forEach((p, i) => { const n = add(...p[0], {}); Object.assign(n, { path: p, i: 0, dir: 1, v: 1.25 + i * .06 }); if (i % 2 === 0) { const m = add(p[0][0] + .8, p[0][1] + .7, {}); Object.assign(m, { path: p.map(([x, z]) => [x + .75, z + .7]), i: 0, dir: 1, v: 1.25 + i * .06 }); } });
     for (const k of [0, 13, 15]) Object.assign(add(...loop[k], { outfit: 'summer', bag: null }), { path: loop, closed: true, talk: 'run', i: k, dir: 1, v: 3.6 + (k % 3) * .2 });
     // a ping-pong rally and a kick-about at the hoop
@@ -63,7 +63,7 @@ export class Crowd {
   notice(n, dt, px, pz, pd, chat) {
     const a = wrap(Math.atan2(px, pz) - n.s.root.rotation.y); n.s.gazeTo = pd < 4.2 && Math.abs(a) < 2.1 ? Math.max(-1.15, Math.min(1.15, a)) : 0; n.mute -= dt;
     if (!chat || pd > 2.4 || Math.abs(a) > 1.9 || n.mute > 0 || this.quiet > 0) return;
-    const L = (this.dusk && EVENING[n.talk]) || LINES[n.talk]; n.line = L[n.say++ % L.length]; n.mute = 22; this.quiet = 4.5; this.talking = n; this.left = 2.6; if (!n.sit && !n.busy && n.talk !== 'run') n.s.wave = 1.7;
+    const L = (this.dusk && EVENING[n.talk]) || LINES[n.talk]; n.line = L[n.say++ % L.length]; n.mute = 22; this.quiet = 4.5; this.talking = n; this.left = 2.6; this.speak?.(n); if (!n.sit && !n.busy && n.talk !== 'run') n.s.wave = 1.7;
   }
   /** hold, arc into the rim 3.25 m north of the shooter, drop and bounce back */
   shot(B, shooter, x, z) {
