@@ -19,8 +19,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 #start:not(:disabled):active{transform:translateY(4px);box-shadow:0 1px 0 #8e231d}
 .keys{display:block;width:fit-content;margin:22px 0 0;padding:4px 12px;background:rgba(43,60,100,.86);color:#fffaf0}
 .keys b{font-weight:600}
-.keys.touch{display:none}
-@media (pointer:coarse){.keys.desk{display:none}.keys.touch{display:block}}
+.keys.touch,.paper .touch{display:none}
+@media (pointer:coarse){.keys.desk,.paper .desk{display:none}.keys.touch,.paper .touch{display:block}}
 #hud{position:fixed;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:11px;align-items:flex-end}
 #hud button{width:44px;height:44px;border-radius:6px;background:var(--cream);box-shadow:0 3px 0 rgba(43,48,71,.35);display:grid;place-items:center;transition:transform .15s}
 #hud button:nth-child(odd){transform:rotate(-2.5deg)}#hud button:nth-child(even){transform:rotate(2deg)}

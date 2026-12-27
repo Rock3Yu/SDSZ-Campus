@@ -16,7 +16,6 @@ import { Crowd } from './npc.js';
 import { Sound } from './audio.js';
 import { LANDMARKS } from './landmarks.js';
 import { Quality } from './quality.js';
-import { gpuName, gpuHint } from './gpu.js';
 import { setDusk, lampGlow } from './dusk.js';
 import { capture, print, postcard, save, today, POSES } from './photo.js';
 
@@ -26,7 +25,6 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('sdsz.'
 const canvas = $('#view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 const quality = new Quality(Math.min(devicePixelRatio || 1, 1.75)); renderer.setPixelRatio(quality.ratio);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
-{ const n = gpuName(renderer.getContext()), p = $('#gpu'); if (n) { p.textContent = `当前显卡：${n}。${gpuHint(n)}`; p.hidden = false; } }
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, .2, 1400), ph = new Physics(), sound = new Sound();
 const coarse = matchMedia('(pointer:coarse)').matches;
 // One sun, two shadow maps. Buildings and trees go into a large one that covers the whole campus and is drawn once;
