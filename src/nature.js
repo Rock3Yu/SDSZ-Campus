@@ -23,6 +23,14 @@ const TYPES = {
   poplar(r) { const b = new Builder(), t = trunk(b, 9, .34, .2, '#8d8373', .22, false); b.cyl(0, 0, 0, 1.15, .37, .36, 8, '#eeeadf'); for (let i = 0; i < 9; i++) { const a = i * 2.4 + r(), y = 6.4 + i * 1.02, d = (1 - Math.abs(i - 3.5) / 7) * 1.9; clump(b, r, Math.cos(a) * d * .8, y, Math.sin(a) * d * .8, 1.35 + d * .32, 1.02, '#2f7a5a', '#93bb52', 5.6, 15.5, 22); if (i < 5) b.bar(V(0, y - 1.7, 0), V(Math.cos(a) * d, y, Math.sin(a) * d), .08, '#8d8373', 5); } return b; },
   ginkgo(r) { const b = new Builder(); trunk(b, 7, .17, .07, '#7b6a58', .1); for (let i = 0; i < 7; i++) { const y = 2.6 + i * .92, w = 1.85 * (1 - i / 8.2), n = i < 4 ? 3 : 1; for (let j = 0; j < n; j++) { const a = j / n * 6.283 + i * .9; clump(b, r, n > 1 ? Math.cos(a) * w * .62 : 0, y, n > 1 ? Math.sin(a) * w * .62 : 0, w * .62 + .2, .72, '#4f9a55', '#b3cf5a', 2, 9, 12); } } return b; },
   cypress(r) { const b = new Builder(); trunk(b, 3, .22, .16, '#6a5446', .05); for (let i = 0; i < 8; i++) { const y = 1.3 + i * 1.08, w = 1.75 * (1 - i / 8.6) + .22; clump(b, r, (r() - .5) * .35, y, (r() - .5) * .35, w, .92, '#1f5650', '#4f8f58', 0, 10, 20); } return b; },
+  /** old cypress: a tall bare trunk under a ragged pyramid of foliage */
+  juniper(r) {
+    const b = new Builder(); trunk(b, 9.4, .25, .07, '#7d6650', .07);
+    for (const [y, d, n, s] of [[4.7, 1.25, 4, .8], [5.6, 1.7, 5, .82], [6.6, 1.45, 5, .8], [7.6, 1.05, 4, .78], [8.6, .62, 3, .7], [9.6, .3, 2, .58]]) for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + y * 1.3 + r() * .5, q = d * (.85 + r() * .3), h = y + (r() - .5) * .5; b.bar(V(0, h - .5, 0), V(Math.cos(a) * q, h, Math.sin(a) * q), .045, '#6d5747', 4); clump(b, r, Math.cos(a) * q, h, Math.sin(a) * q, s * (.85 + r() * .3), .8, '#1f4f47', '#55905a', 3.8, 10.4, 18);
+    }
+    return b;
+  },
   maple(r) { const b = new Builder(), t = trunk(b, 2.8, .15, .1, '#6b4f44', .2); for (let i = 0; i < 5; i++) { const a = i / 4 * 6.283 + r(), d = i === 4 ? 0 : 1.15; clump(b, r, Math.cos(a) * d, 3.5 + r() * .8 + (i === 4 ? .8 : 0), Math.sin(a) * d, 1.15 + r() * .35, .8, '#3f7f52', '#a6c257', 2.6, 5.6, 22); } return b; },
   pine(r) { const b = new Builder(); let p = V(0, 0, 0); for (const q of [V(.35, 1.3, .1), V(-.1, 2.5, .2), V(.3, 3.8, -.1)]) { b.bar(p, q, .13, '#75584a', 6); p = q; } for (const [x, y, z, s] of [[1.1, 1.9, .3, 1], [-1, 2.6, -.3, 1.1], [.6, 3.3, -.8, 1], [-.4, 3.7, .7, .9], [.3, 4.4, 0, 1.2]]) { b.bar(V(0, y - .35, 0), V(x, y, z), .06, '#75584a', 5); clump(b, r, x, y, z, s, .34, '#235a4c', '#5d9455', 1.6, 4.8, 14); } return b; },
   shrub(r) { const b = new Builder(); for (let i = 0; i < 4; i++) clump(b, r, (r() - .5) * 1.1, .5 + r() * .25, (r() - .5) * 1.1, .55 + r() * .25, .85, '#28665a', '#6fa552', .1, 1.4, 12); return b; },
@@ -59,7 +67,7 @@ export class Forest {
   build() {
     const mat = paint({ wind: 1, fade: true }), q = new THREE.Quaternion(), M = new THREE.Matrix4(), c = new THREE.Color();
     for (const [type, list] of Object.entries(this.items)) {
-      const variants = ['tuft', 'pot', 'palm'].includes(type) ? 1 : 2;
+      const variants = ['tuft', 'pot', 'palm', 'juniper'].includes(type) ? 1 : 2;
       for (let v = 0; v < variants; v++) {
         const all = list.filter((_, i) => i % variants === v); if (!all.length) continue;
         const g = TYPES[type](rng(91 + v * 17 + type.length * 7)).build(), r = rng(5 + v), tiles = {}; for (const it of all) (tiles[Math.floor(it[0] / 64) + ',' + Math.floor(it[1] / 64)] ||= []).push([it, r(), r(), r(), r()]);
