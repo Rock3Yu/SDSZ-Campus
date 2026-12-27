@@ -46,12 +46,25 @@ export class Crowd {
     for (const [x, o, h] of [[156.05, 'summer', 'long'], [156.8, 'navy', 'short']]) { const n = add(x, 26.1, { outfit: o, hair: h, ...E }); n.s.root.rotation.y = Math.PI; n.sit = true; n.talk = 'sit'; }
     for (const [d, z] of [[0, 0], [.8, .7]]) Object.assign(add(172 - d, 40 + z, {}), { path: [[185.6, 55.2 + z * .8], [171.9 - d, 54.6 + z], [171.7 - d, 16], [171.9 - d, 9.5]], i: 1, dir: 1, v: 1.3 }); this.pb = ball(.035, '#fff6df');
     this.emit = null; this.dusk = false; this.was = {}; this.home = []; // pairs heading home, spread along their routes
-    HOME.forEach((p, i) => { for (const j of [0, 1]) { const o = j * .75, path = p.map(([x, z], k) => k > p.length - 4 ? [x - j * (k > p.length - 3 ? .7 : 0), z + (k < p.length - 1 ? j * 1.65 : 0)] : z > 5 ? [x + o * .4, z - o * .66] : [x + o, z + o * .93]), at = 1 + (i * 3) % (p.length - 5), n = add(...path[at], { hair: H[(i * 2 + j) % 6] }); Object.assign(n, { path, once: true, i: at + 1, dir: 1, v: 1.32 + i * .05, mate: j ? this.home[this.home.length - 1] : null }); n.s.root.visible = false; this.home.push(n); } });
+    HOME.forEach((p, i) => { for (const j of [0, 1]) { const o = j * .75, path = p.map(([x, z], k) => k > p.length - 4 ? [x - j * (k > p.length - 3 ? .7 : 0), z + (k < p.length - 1 ? j * 1.65 : 0)] : z > 5 ? [x + o * .4, z - o * .66] : [x + o, z + o * .93]), at = 1 + (i * 3) % (p.length - 5), n = add(...path[at], { hair: H[(i * 2 + j) % 6] }); Object.assign(n, { path, once: true, i: at + 1, dir: 1, v: 1.32 + i * .05, mate: j ? this.home[this.home.length - 1] : null }); n.s.root.visible = false; n.s.root.scale.setScalar(1e-4); this.home.push(n); } });
+    this.merge(scene);
     // birds
     const bb = new Builder(); bb.tri(V(0, 0, .3), V(0, .02, -.3), V(.9, .1, -.1), '#4b5563'); bb.tri(V(0, .02, -.3), V(0, 0, .3), V(.9, .1, -.1), '#4b5563'); bb.tri(V(0, 0, .3), V(0, .02, -.3), V(-.9, .1, -.1), '#4b5563'); bb.tri(V(0, .02, -.3), V(0, 0, .3), V(-.9, .1, -.1), '#4b5563'); const g = bb.build(), base = g.attributes.position.array.slice(); this.birdG = g; this.birdBase = base; this.birds = new THREE.InstancedMesh(g, paint(), 14); this.birds.frustumCulled = false; scene.add(this.birds);
   }
+  /** draw everybody at once: all body parts in one skinned mesh whose bones are the joints they hung from (a second one for the heads, which take no shadows) */
+  merge(scene) {
+    const joints = [], sets = [true, false].map(receive => ({ receive, parts: [] }));
+    for (const { s } of this.list) { const M = []; s.root.traverse(o => { if (o.isMesh) M.push(o); }); for (const m of M) { sets[m.receiveShadow ? 0 : 1].parts.push([m.geometry, joints.length]); joints.push(m.parent); m.removeFromParent(); } }
+    const skeleton = new THREE.Skeleton(joints, joints.map(() => new THREE.Matrix4())), mat = paint();
+    for (const { receive, parts } of sets) {
+      const n = parts.reduce((k, [g]) => k + g.attributes.position.count, 0), G = new THREE.BufferGeometry(), A = { position: new Float32Array(n * 3), normal: new Float32Array(n * 3), color: new Float32Array(n * 3), kind: new Float32Array(n) }, I = new Uint16Array(n * 4), W = new Float32Array(n * 4); let o = 0;
+      for (const [g, j] of parts) { const k = g.attributes.position.count; for (const a in A) A[a].set(g.attributes[a].array, o * g.attributes[a].itemSize); for (let i = o; i < o + k; i++) { I[i * 4] = j; W[i * 4] = 1; } o += k; g.dispose(); }
+      for (const a in A) G.setAttribute(a, new THREE.BufferAttribute(A[a], a === 'kind' ? 1 : 3)); G.setAttribute('skinIndex', new THREE.BufferAttribute(I, 4)); G.setAttribute('skinWeight', new THREE.BufferAttribute(W, 4));
+      const m = new THREE.SkinnedMesh(G, mat); m.bind(skeleton, new THREE.Matrix4()); m.frustumCulled = false; m.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 400); m.castShadow = true; m.receiveShadow = receive; scene.add(m);
+    }
+  }
   /** after school: the groups going home appear, and people talk about other things */
-  evening(on) { if (on === this.dusk) return; this.dusk = on; this.talking = null; for (const n of this.home) n.s.root.visible = on; }
+  evening(on) { if (on === this.dusk) return; this.dusk = on; this.talking = null; for (const n of this.home) { n.s.root.visible = on; n.s.root.scale.setScalar(on ? 1 : 1e-4); } }
   /** report something audible once, when `now` turns true */
   cue(id, now, kind, p) { if (now && !this.was[id]) this.emit?.(kind, p.x, p.z); this.was[id] = now; }
   /** keep the player from walking through anyone */

@@ -34,7 +34,11 @@ export function paint({ wind = 0, map = null, side = THREE.FrontSide, fade = fal
         #ifdef USE_INSTANCING
           wm = modelMatrix * instanceMatrix;
         #endif
+        #ifdef USE_SKINNING
+          vec3 wp0 = (modelMatrix * boneMatX * vec4(transformed,1.)).xyz; // every vertex follows exactly one joint
+        #else
         vec3 wp0 = (wm * vec4(transformed,1.)).xyz;
+        #endif
         vWN = normalize(mat3(wm) * objectNormal);
         ${wind ? `float sway = ${wind.toFixed(2)} * step(6.5,kind) * smoothstep(0.,6.,wp0.y);
         transformed.x += sway*(sin(uTime*1.3+wp0.x*.35+wp0.z*.2)*.10 + sin(uTime*3.1+wp0.x*1.7+wp0.y*2.)*.028);

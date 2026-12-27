@@ -36,7 +36,7 @@ async function build() {
   await Promise.race([document.fonts.load('64px "Ma Shan Zheng"', '四会堂实验'), new Promise(r => setTimeout(r, 4000))]);
   const pause = () => new Promise(r => setTimeout(r, 0)), step = async (t) => { $('#start').textContent = t; await pause(); };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), skyMaterial(cloudTexture())); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
-  const mat = paint(), put = (b, cast = true) => { const m = new THREE.Mesh(b.build(), mat); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; }, signs = [], forest = new Forest(scene);
+  const mat = paint(), put = (b, cast = true) => { for (const g of b.tiles()) { const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; scene.add(m); } }, signs = [], forest = new Forest(scene);
   await step('正在铺操场…'); const gb = new Builder(); buildGround(gb); put(gb, false);
   await step('正在砌红砖…'); const cb = new Builder(); buildCampus(cb, ph, signs); put(cb);
   for (const s of signs) { const t = textTexture(s.text, { color: s.color }), g = new THREE.PlaneGeometry(s.h * t.userData.ratio, s.h); g.setAttribute('kind', new THREE.Float32BufferAttribute(new Float32Array(4), 1)); const m = new THREE.Mesh(g, paint({ map: t, vertexColors: false, sign: true })); m.position.set(s.x, s.y, s.z); m.rotation.y = s.ry; m.receiveShadow = true; scene.add(m); }
@@ -46,7 +46,10 @@ async function build() {
   // floating stamps
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#c8372d'; g.beginPath(); g.roundRect(6, 6, 116, 116, 16); g.fill(); g.strokeStyle = '#fff4df'; g.lineWidth = 5; g.strokeRect(19, 19, 90, 90); g.fillStyle = '#fff4df'; g.font = '78px "Ma Shan Zheng",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('印', 64, 68); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   stamps = LANDMARKS.map(l => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.72, .72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, fog: false })); m.position.set(l.x, 1.5, l.z); m.visible = !got.has(l.id); scene.add(m); return { l, m, pop: 0 }; });
-  renderer.compile(scene, camera); count(); buildMap(); const s = $('#start'); s.textContent = got.size ? '继续逛' : '进校门'; s.disabled = false;
+  renderer.compile(scene, camera);
+  // draw everything once now, so nothing has to be sent to the graphics card in the middle of a run
+  const culled = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints)) { culled.push(o); o.frustumCulled = false; } }); light(); renderer.render(scene, camera); culled.forEach(o => o.frustumCulled = true); renderer.shadowMap.autoUpdate = false;
+  count(); buildMap(); const s = $('#start'); s.textContent = got.size ? '继续逛' : '进校门'; s.disabled = false;
 }
 
 // ─── input ───
@@ -92,7 +95,7 @@ function snap() {
 /** the visitor's latest photo, or the view from the west gate when there is none */
 async function picture() {
   if (photo) return photo; const u = store.get('photo', null); if (u) { const i = new Image(); i.src = u; try { await i.decode(); return photo = i; } catch { /* unreadable: fall through */ } }
-  const cam = new THREE.PerspectiveCamera(50, 1, .2, 1400), v = me.root.visible; cam.position.set(-146.4, 2.5, 8.4); cam.lookAt(-122.5, 9.4, -24); me.root.visible = false; light(-112, -18); const c = shoot(1010, 1080, cam); me.root.visible = v; light(); return c;
+  const cam = new THREE.PerspectiveCamera(50, 1, .2, 1400), v = me.root.visible; cam.position.set(-146.4, 2.5, 8.4); cam.lookAt(-122.5, 9.4, -24); me.root.visible = false; light(-112, -18); renderer.shadowMap.needsUpdate = true; const c = shoot(1010, 1080, cam); me.root.visible = v; shadeT = 1; return c;
 }
 async function openCard() { toCard = false; await document.fonts.load('64px "Ma Shan Zheng"', '实验'); const when = store.get('done', null) || today(); store.set('done', when); const inp = $('#c-text'); if (!inp.value) inp.value = store.get('message', ''); postcard(cardCanvas, { picture: await picture(), names: LANDMARKS.map(l => l.short || l.name), message: inp.value.trim(), date: when, eve: photo ? store.get('photoEve', false) : !!eveTo }); $('#post img').src = cardCanvas.toDataURL('image/jpeg', .9); if ($('#post').hidden) sheet('post'); }
 let typing; $('#c-text').oninput = e => { store.set('message', e.target.value); clearTimeout(typing); typing = setTimeout(openCard, 350); };
@@ -140,10 +143,10 @@ function talk() {
   const n = crowd.talking; if (n) { bp.set(n.s.root.position.x, n.s.root.position.y + 1.98, n.s.root.position.z).project(camera); if (bubble.textContent !== n.line) bubble.textContent = n.line; bubble.style.transform = `translate(${((bp.x + 1) / 2 * innerWidth).toFixed(1)}px,${((1 - bp.y) / 2 * innerHeight).toFixed(1)}px) translate(-50%,-100%)`; }
   bubble.classList.toggle('on', !!n && bp.z < 1 && Math.abs(bp.x) < 1);
 }
-let last = performance.now(), T = 0;
+let last = performance.now(), T = 0, shadeT = 1; // shadows are redrawn about 60 times a second, also on faster displays
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, .05); tick(dt);
-  if (playing) { const q = quality.frame(raw); if (q) { renderer.setPixelRatio(q); size(); } }
+  if (playing) { const q = quality.frame(raw, P.speed < .1); if (q) { renderer.setPixelRatio(q); size(); } }
 }
 function tick(dt) {
   T += dt; shared.uTime.value = T; if (playing) move(dt);
@@ -151,7 +154,7 @@ function tick(dt) {
   if (playing && sound.update(dt, P.pos.x, P.pos.z, look.yaw, eve) === 'bell') say(eveTo ? '放学啦' : '下课啦');
   if (framing) { const a = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z) - P.face, w = Math.atan2(Math.sin(a), Math.cos(a)); me.gazeTo = Math.abs(w) < 2 ? clamp(w, -1.1, 1.1) : 0; } else me.gazeTo = 0; me.root.position.copy(P.pos); me.root.rotation.y = P.face; me.update(dt, P.speed, P.air); crowd.update(dt, T, P.pos, playing); props.update(T);
   for (const s of stamps) { if (!s.m.visible) continue; s.m.rotation.y = Math.atan2(camera.position.x - s.l.x, camera.position.z - s.l.z) + Math.sin(T * 1.7 + s.l.x) * .55; s.m.position.y = 1.5 + Math.sin(T * 2 + s.l.z) * .12; if (s.pop) { s.pop += dt * 2.4; s.m.scale.setScalar(1 + s.pop * 1.5); s.m.material.opacity = 1 - s.pop; if (s.pop >= 1) s.m.visible = false; } else if (playing && !framing && Math.hypot(P.pos.x - s.l.x, P.pos.z - s.l.z) < 1.9) collect(s); }
-  aim(dt, T); light(); renderer.render(scene, camera); talk();
+  aim(dt, T); if ((shadeT += dt) > .0125) { shadeT = 0; light(); renderer.shadowMap.needsUpdate = true; } renderer.render(scene, camera); talk();
 }
 build().then(() => { last = performance.now(); requestAnimationFrame(frame); }).catch(e => { console.error(e); $('#start').textContent = '这台设备打不开 3D 画面'; });
 if (import.meta.env.DEV) window.__campus = { P, look, camera, ph, renderer, scene, tick, quality, sound, daytime, frameUp, snap, openCard, strike, shared, crowd: () => crowd, got, keys, start: () => $('#start').click() };

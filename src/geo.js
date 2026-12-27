@@ -96,6 +96,12 @@ export class Builder {
     for (let i = 0; i < p.count; i += 3) { t.forEach((w, j) => w.fromBufferAttribute(p, i + j)); this.tri(t[0], t[1], t[2], typeof color === 'function' ? color(t[0], t[1], t[2]) : color, kind); if (smooth) for (let j = 0, o = this.N.length - 9; j < 3; j++) { const n = v().fromBufferAttribute(N, i + j).transformDirection(this.M); this.N[o + j * 3] = n.x; this.N[o + j * 3 + 1] = n.y; this.N[o + j * 3 + 2] = n.z; } }
     if (matrix) this.pop();
   }
+  /** the same triangles split into square tiles, so that whatever is out of view can be skipped */
+  tiles(size = 56) {
+    const cells = new Map(), { P } = this;
+    for (let i = 0; i < P.length; i += 9) { const k = Math.floor((P[i] + P[i + 3] + P[i + 6]) / 3 / size) * 4096 + Math.floor((P[i + 2] + P[i + 5] + P[i + 8]) / 3 / size); let t = cells.get(k); if (!t) cells.set(k, t = new Builder()); for (let j = i; j < i + 9; j++) { t.P.push(P[j]); t.N.push(this.N[j]); t.C.push(this.C[j]); } for (let j = i / 3; j < i / 3 + 3; j++) t.KD.push(this.KD[j]); }
+    return [...cells.values()].map(t => t.build());
+  }
   build() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.N, 3));

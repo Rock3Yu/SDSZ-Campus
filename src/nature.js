@@ -45,10 +45,13 @@ export class Forest {
     for (const [type, list] of Object.entries(this.items)) {
       const variants = ['tuft', 'pot', 'palm'].includes(type) ? 1 : 2;
       for (let v = 0; v < variants; v++) {
-        const sub = list.filter((_, i) => i % variants === v); if (!sub.length) continue;
-        const g = TYPES[type](rng(91 + v * 17 + type.length * 7)).build(), im = new THREE.InstancedMesh(g, mat, sub.length), r = rng(5 + v);
-        sub.forEach(([x, z, s, t, y], i) => { q.setFromAxisAngle(V(0, 1, 0), r() * 6.283); const k = s * (.9 + r() * .2); M.compose(V(x, y, z), q, V(k, k * (.94 + r() * .14), k)); im.setMatrixAt(i, M); im.setColorAt(i, c.set(t || '#ffffff').multiplyScalar(.93 + r() * .12)); });
-        im.castShadow = type !== 'tuft'; im.receiveShadow = true; im.frustumCulled = false; this.scene.add(im);
+        const all = list.filter((_, i) => i % variants === v); if (!all.length) continue;
+        const g = TYPES[type](rng(91 + v * 17 + type.length * 7)).build(), r = rng(5 + v), tiles = {}; for (const it of all) (tiles[Math.floor(it[0] / 64) + ',' + Math.floor(it[1] / 64)] ||= []).push([it, r(), r(), r(), r()]);
+        for (const sub of Object.values(tiles)) {
+        const im = new THREE.InstancedMesh(g, mat, sub.length);
+        sub.forEach(([[x, z, s, t, y], a, b, e, f], i) => { q.setFromAxisAngle(V(0, 1, 0), a * 6.283); const k = s * (.9 + b * .2); M.compose(V(x, y, z), q, V(k, k * (.94 + e * .14), k)); im.setMatrixAt(i, M); im.setColorAt(i, c.set(t || '#ffffff').multiplyScalar(.93 + f * .12)); });
+        im.castShadow = type !== 'tuft'; im.receiveShadow = true; im.computeBoundingSphere(); this.scene.add(im);
+        }
       }
     }
   }
