@@ -93,7 +93,7 @@ export function buildEastYard(b, ph, scene, forest) {
   // ── west wall with its row of poster boards
   b.box(158.4, 0, -28, 158.8, 3.2, 6, WALL, K.BRICK); b.box(158.35, 0, -28, 158.85, 1, 6, BASE); b.box(158.3, 3.2, -28, 158.9, 3.42, 6, COPE, K.PLAIN, { noBottom: false }); ph.rect(158.4, -37, 158.8, 6, 3.4);
   b.box(158.4, 0, -37, 158.8, 3.2, -28, WALL, K.BRICK); b.wall('E', 158.4, -26.6, 158.85, 5.4, (_, L) => posters(b, 0, L, 11, r));
-  block(b, ph, Y.shed, 3.42); b.wall('E', ...Y.shed, () => posters(b, 2.6, 6.4, 1, r)); b.wall('S', ...Y.shed, () => { pane(b, 2); door(b, 5); pane(b, 8.6); pane(b, 11.6); }); b.wall('N', ...Y.shed, () => { pane(b, 3); pane(b, 9); }); b.wall('W', ...Y.shed, () => pane(b, 3.6));
+  block(b, ph, Y.shed, 3.42); b.wall('E', ...Y.shed, () => posters(b, 2.6, 6.4, 1, r)); b.wall('S', ...Y.shed, () => { pane(b, 2); door(b, 5); pane(b, 8.6); pane(b, 11.6); }); b.wall('N', ...Y.shed, () => { pane(b, 3); pane(b, 9); });
   // ── the two rows south of the tree: classrooms and offices, then the Education Centre
   block(b, ph, Y.south, 4); b.wall('N', ...Y.south, () => { for (const u of [1, 9.6, 18.4]) door(b, u); for (const u of [3.6, 6.2, 12.4, 15, 21.2, 23.8]) pane(b, u); pipe(b, 8.6, 3.7); pipe(b, 17.4, 3.7); }); b.wall('S', ...Y.south, () => { for (let i = 0; i < 8; i++) pane(b, 1 + i * 3.1); }); b.wall('E', ...Y.south, () => { pane(b, 1.4); pane(b, 5); }); b.wall('W', ...Y.south, () => pane(b, 3.4));
   b.box(147, 3.05, 39, 168.6, 3.2, 42.2, '#e4e6e1', K.PLAIN, { noBottom: false }); for (let x = 147.3; x < 169; x += 4.2) { b.cyl(x, 42, 0, 3.05, .06, .06, 7, '#c9ccc8'); ph.circle(x, 42, .1, 3); }
