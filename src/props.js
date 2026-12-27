@@ -50,7 +50,7 @@ export function buildProps(b, ph, scene, forest) {
   const r = rng(7), anim = [];
   // ── perimeter
   fenceWall(b, ph, [[-147.4, -5.5], [-147.4, -50], [-141, -53.6], [52, -53.4]], { style: 'rail' });
-  fenceWall(b, ph, [[60.5, -49.4], [74.7, -46], [107, -38.4], [125, -36.6], [125, -11], [141.5, -10], [141.5, -3], [158.6, -3]]); fenceWall(b, ph, [[158.6, -37], [187.4, -37]]); fenceWall(b, ph, [[187.4, 67], [158, 66], [70, 60.4], [0, 55.4], [-147.4, 53.6]]); fenceWall(b, ph, [[-147.4, 53.6], [-147.4, 21]], { style: 'rail' });
+  fenceWall(b, ph, [[60.5, -49.4], [74.7, -46], [107, -38.4], [125, -36.6], [125, -11], [141.5, -10], [141.5, -3], [158.6, -3]]); fenceWall(b, ph, [[158.6, -37], [187.4, -37]]); fenceWall(b, ph, [[187.4, 67], [158, 66], [70, 60.4], [0, 55.4], [-147.4, 53.6]]); fenceWall(b, ph, [[-147.4, 53.6], [-147.4, 20.5]], { style: 'rail' });
   // ── west gate: black name wall, guard room, lattice gate, bollards
   b.box(-148.6, 0, -19.6, -147.9, 2.9, -5.2, '#33363a'); b.box(-148.75, 0, -19.8, -147.75, .3, -5, '#4a4d50'); ph.rect(-148.7, -19.8, -147.8, -5, 2.9);
   plane(scene, textTexture('北京师范大学附属实验中学', { color: '#e3bf74' }), -148.64, 1.72, -12.4, -Math.PI / 2, 1.12); hedge(b, -150.2, -19.4, -149.1, -5.6, .8, r); ph.rect(-150.2, -19.4, -149.1, -5.6, .8);
@@ -59,6 +59,16 @@ export function buildProps(b, ph, scene, forest) {
   for (let i = 0; i < 9; i++) { const z = -4 + i * 1.65; b.cyl(-150.8, z, 0, .92, .13, .13, 10, '#c3c6c2'); b.cyl(-150.8, z, .74, .84, .135, .135, 10, '#d9543f'); ph.circle(-150.8, z, .15, .95); }
   plane(scene, textTexture('欢迎您', { color: '#c0392b' }), -144.2, 3.05, 13.5, Math.PI, .5);
   for (const z of [-1.4, 7.5]) { forest.add('palm', -128.9, z, 1.15); ph.circle(-128.9, z, .5, 1); }
+  // ── 北门, beside 小白楼 on the school's own plan: shut. No photo of it turned up, so the leaves are a plain steel gate
+  { const a = [52, -53.4], c = [60.5, -49.4], L = Math.hypot(c[0] - a[0], c[1] - a[1]), D = '#34393c', bar = (x0, y0, x1, y1, t = .03) => b.box(x0, y0, -t, x1, y1, t, D, K.PLAIN, { noBottom: false }); ph.wall([a, c], 2.7, .4);
+    b.at(a[0], 0, a[1], -Math.atan2(c[1] - a[1], c[0] - a[0]), 1, () => {
+      for (const x of [.1, L - .1]) { b.box(x - .36, 0, -.36, x + .36, 2.9, .36, '#a3584a', K.BRICK); b.box(x - .46, 2.9, -.46, x + .46, 3.06, .46, '#ddd5c4', K.PLAIN, { noBottom: false }); }
+      const m = L / 2; for (const [x0, x1] of [[.5, m - .03], [m + .03, L - .5]]) {
+        for (const y of [.1, 1.05, 2.3]) bar(x0, y, x1, y + .08, .035); for (const x of [x0, x1 - .08]) bar(x, .1, x + .08, 2.38, .04); bar(x0 + .08, .18, x1 - .08, 1.05, .012);
+        const n = Math.round((x1 - x0) / .16); for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; bar(x - .013, 1.13, x + .013, 2.5, .013); }
+      }
+      b.box(m - .12, 1.2, -.07, m + .12, 1.42, .07, '#b9a05a', K.PLAIN, { noBottom: false });
+    }); }
   // ── fence with the school motto
   const fx = -127.3; for (let z = -24; z <= 13.01; z += 4.625) b.bar(V(fx, 0, z), V(fx, 3.4, z), .06, '#2f4f4b', 6); for (const y of [1.15, 3.35]) b.bar(V(fx, y, -24), V(fx, y, 13), .035, '#2f4f4b', 5); for (let z = -24; z < 13; z += .42) { b.bar(V(fx, 1.15, z), V(fx, 3.35, z + .42), .009, '#4b6b66', 3); b.bar(V(fx, 3.35, z), V(fx, 1.15, z + .42), .009, '#4b6b66', 3); } ph.wall([[fx, -24], [fx, 13]], 3.4, .5);
   hedge(b, -128.3, -24, -127.5, 13, 1.05, r); hedge(b, -127.1, -24, -126.4, 13, 1.0, r); ph.rect(-128.3, -24, -126.4, 13, 1.05);
