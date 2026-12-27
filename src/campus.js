@@ -229,7 +229,8 @@ export function buildCampus(b, ph, signs) {
     b.box(x0, 0, z0, x1, H, z1, BR, K.BRICK); roofDeck(b, x0, z0, x1, z1, H, '#e2dccf', .7); b.box(-38, H, 31, -34, H + 4, 35, BR, K.BRICK);
     for (const s of ['N', 'S']) b.wall(s, x0, z0, x1, z1, (_, L) => {
       for (let i = 0; i < 17; i++) { const u = i * 3.53; b.box(u, 0, 0, u + .55, H, .4, '#84413a', K.BRICK, { noBack: true });
-        for (let f = 0; f < 6; f++) if (u + 3 < L) { win(b, u + 1.05, .9 + f * 3.1, 1.7, 1.6, { frame: FR }); if ((i * 7 + f * 3) % 4 < 2) b.box(u + 2.85, .8 + f * 3.1, 0, u + 3.4, 1.4 + f * 3.1, .55, '#e4e4de'); } }
+        for (let f = 0; f < 6; f++) if (u + 3 < L && !(s === 'N' && i === 8 && !f)) { // that bay holds the countdown board
+          win(b, u + 1.05, .9 + f * 3.1, 1.7, 1.6, { frame: FR }); if ((i * 7 + f * 3) % 4 < 2) b.box(u + 2.85, .8 + f * 3.1, 0, u + 3.4, 1.4 + f * 3.1, .55, '#e4e4de'); } }
     });
     b.wall('E', x0, z0, x1, z1, () => { for (let f = 2; f < 6; f++) win(b, 7.5, .9 + f * 3.1, 1.8, 1.6, { frame: FR }); });
     b.box(-21.5, 0, 21, -13.5, 6.2, 30, '#a6a8a6'); ph.rect(-21.5, 21, -13.5, 30, 6.2); b.wall('N', -21.5, 21, -13.5, 30, () => { let s = 3; const c = ['#e4ddcb', '#7f8583', '#c1665a', '#6d9bb0', '#d8b25c']; for (let i = 0; i < 46; i++) { s = (s * 73 + 41) % 997; const u = .5 + (s % 70) / 10, y = 1 + ((s * 7) % 46) / 10; b.box(u, y, 0, u + .26, y + .24, .09, c[s % 5]); } });

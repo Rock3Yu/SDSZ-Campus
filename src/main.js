@@ -8,6 +8,7 @@ import { buildGround, CAMPUS_POLY, stadium, TRACK } from './ground.js';
 import { Forest } from './nature.js';
 import { buildProps, textTexture } from './props.js';
 import { buildEastYard, YARD } from './eastyard.js';
+import { buildCountdown } from './countdown.js';
 import { buildCity } from './city.js';
 import { cloudTexture } from './clouds.js';
 import { Student, OUTFITS } from './character.js';
@@ -36,7 +37,7 @@ const big = Math.min(coarse ? 4096 : 8192, renderer.capabilities.maxTextureSize)
 
 const keys = {}, look = { yaw: Math.PI / 2, pitch: .17, dist: 5.4, cur: 5.4, idle: 9 }, stick = { x: 0, y: 0 };
 const P = { pos: new THREE.Vector3(-137.4, 0, -4.6), vy: 0, air: false, face: Math.PI / 2, speed: 0 };
-let me, crowd, props, playing = false, stamps = [], got = new Set(store.get('stamps', [])), introT = 0, here = '', eve = 0, eveTo = 0, framing = false, pose = 0;
+let me, crowd, props, clock, playing = false, stamps = [], got = new Set(store.get('stamps', [])), introT = 0, here = '', eve = 0, eveTo = 0, framing = false, pose = 0;
 
 async function build() {
   await Promise.race([document.fonts.load('64px "Ma Shan Zheng"', '四会堂实验'), new Promise(r => setTimeout(r, 4000))]);
@@ -46,7 +47,7 @@ async function build() {
   await step('正在铺操场…'); const gb = new Builder(); buildGround(gb); put(gb, false);
   await step('正在砌红砖…'); const cb = new Builder(); buildCampus(cb, ph, signs); put(cb);
   for (const s of signs) { const t = textTexture(s.text, { color: s.color }), g = new THREE.PlaneGeometry(s.h * t.userData.ratio, s.h); g.setAttribute('kind', new THREE.Float32BufferAttribute(new Float32Array(4), 1)); const m = new THREE.Mesh(g, paint({ map: t, vertexColors: false, sign: true })); m.position.set(s.x, s.y, s.z); m.rotation.y = s.ry; m.receiveShadow = true; scene.add(m); }
-  await step('正在种树…'); const pb = new Builder(); props = buildProps(pb, ph, scene, forest); buildEastYard(pb, ph, scene, forest); put(pb); forest.build();
+  await step('正在种树…'); const pb = new Builder(); props = buildProps(pb, ph, scene, forest); buildEastYard(pb, ph, scene, forest); clock = buildCountdown(pb, ph, scene); put(pb); forest.build();
   await step('正在画街道…'); const ob = new Builder(); buildCity(ob, ph); put(ob); lampGlow(scene);
   await step('同学们正在下课…'); me = new Student({ outfit: store.get('outfit', 'summer') }); scene.add(me.root); crowd = new Crowd(scene, ph); crowd.emit = (k, x, z) => sound.at(k, x, z); crowd.speak = (n) => sound.say(n.s.root.position.x, n.s.root.position.z, n.line, n.pitch);
   // floating stamps
@@ -170,7 +171,7 @@ function tick(dt) {
   T += dt; shared.uTime.value = T; if (playing) move(dt);
   if (eve !== eveTo) { eve = clamp(eve + Math.sign(eveTo - eve) * dt / 5, 0, 1); setDusk(eve * eve * (3 - 2 * eve)); crowd.evening(eve > .5); }
   if (playing && sound.update(dt, P.pos.x, P.pos.z, look.yaw, eve) === 'bell') say(eveTo ? '放学啦' : '下课啦');
-  if (framing) { const a = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z) - P.face, w = Math.atan2(Math.sin(a), Math.cos(a)); me.gazeTo = Math.abs(w) < 2 ? clamp(w, -1.1, 1.1) : 0; } else me.gazeTo = 0; me.root.position.copy(P.pos); me.root.rotation.y = P.face; me.update(dt, P.speed, P.air); crowd.update(dt, T, P.pos, playing); props.update(T);
+  if (framing) { const a = Math.atan2(camera.position.x - P.pos.x, camera.position.z - P.pos.z) - P.face, w = Math.atan2(Math.sin(a), Math.cos(a)); me.gazeTo = Math.abs(w) < 2 ? clamp(w, -1.1, 1.1) : 0; } else me.gazeTo = 0; me.root.position.copy(P.pos); me.root.rotation.y = P.face; me.update(dt, P.speed, P.air); crowd.update(dt, T, P.pos, playing); props.update(T); clock.update(P.pos);
   for (const s of stamps) { if (!s.m.visible) continue; s.m.rotation.y = Math.atan2(camera.position.x - s.l.x, camera.position.z - s.l.z) + Math.sin(T * 1.7 + s.l.x) * .55; s.m.position.y = 1.5 + Math.sin(T * 2 + s.l.z) * .12; if (s.pop) { s.pop += dt * 2.4; s.m.scale.setScalar(1 + s.pop * 1.5); s.m.material.opacity = 1 - s.pop; if (s.pop >= 1) s.m.visible = false; } else if (playing && !framing && Math.hypot(P.pos.x - s.l.x, P.pos.z - s.l.z) < 1.9) collect(s); }
   aim(dt, T); light(); renderer.render(scene, camera); talk();
 }
