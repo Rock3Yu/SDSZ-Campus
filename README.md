@@ -49,12 +49,16 @@ npm run build    # 输出到 dist/，放到任意静态托管的任意路径即�
 
 ## 版权说明
 
+代码用 [MIT 许可证](LICENSE)：保留署名，就可以自由使用、修改和分发。提交到这里的代码也按 MIT 发布。下面这些**不包括在内**：
+
 - 校名、校徽和校庆徽标属于学校，这里只用来还原校园的样子。
 - `参考资料/` 里的照片、截图和卫星图属于各自的作者或网站，只作对照，不随本项目授权；出处见[来源.md](参考资料/来源.md)。
-- 地图数据 © OpenStreetMap contributors（[ODbL](https://www.openstreetmap.org/copyright)）。
-- 标题字体 Ma Shan Zheng（OFL）。
-- 画面风格致敬 Vicente Lucendo 的 [Summer Afternoon](https://summer-afternoon.vlucendo.com/)。
-- 如果你是权利人，觉得哪里不合适或希望撤下某项内容，请提 issue。
+- 地图数据 © OpenStreetMap contributors，按 [ODbL](https://www.openstreetmap.org/copyright) 使用，包括由它生成的 `src/data/surroundings.json`。
+- 标题字体 Ma Shan Zheng，按 [OFL](public/fonts/OFL-MaShanZheng.txt) 使用。
+
+画面风格致敬 Vicente Lucendo 的 [Summer Afternoon](https://summer-afternoon.vlucendo.com/)。
+
+如果你是权利人，觉得哪里不合适或希望撤下某项内容，请提 issue。
 
 ## 参考资料
 
