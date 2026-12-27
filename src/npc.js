@@ -27,8 +27,10 @@ const RALLY = (() => {
 })();
 export class Crowd {
   constructor(scene, ph) {
-    this.ph = ph; this.quiet = 0; this.talking = null; this.list = []; const O = ['summer', 'red', 'navy', 'summer', 'summer', 'red'], H = ['pony', 'short', 'long', 'short', 'bun', 'pony'], S = ['#eeb58e', '#f0c19d', '#e2a47c'], B = ['#d8a23d', '#4b6f8d', null, '#b4513f', '#54785f', '#6b5b86'];
-    const add = (x, z, o = {}) => { const i = this.list.length, s = new Student({ outfit: O[i % 6], hair: H[(i * 5 + 1) % 6], skin: S[i % 3], bag: B[(i + 2) % 6], h: .95 + (i * 37 % 10) / 90, ...o }); s.root.position.set(x, 0, z); scene.add(s.root); const n = { s, x, z, hold: 0, mute: 0, say: i, pitch: 205 + i * 47 % 105, talk: 'walk', ...o }; this.list.push(n); return n; };
+    this.ph = ph; this.quiet = 0; this.talking = null; this.list = []; const H = ['pony', 'short', 'long', 'short', 'bun', 'short'], S = ['#eeb58e', '#f0c19d', '#e2a47c'], B = ['#d8a23d', '#4b6f8d', null, '#b4513f', '#54785f', '#6b5b86'];
+    const add = (x, z, o = {}) => { const i = this.list.length, hair = o.hair || H[(i * 5 + 1) % 6], boys = o.outfit && o.outfit !== 'red' ? o.outfit : i % 4 < 2 ? 'summer' : 'navy';
+      // girls all wear the red tracksuit, boys the white-and-red summer uniform or the dark one
+      const s = new Student({ skin: S[i % 3], bag: B[(i + 2) % 6], h: .95 + (i * 37 % 10) / 90, ...o, hair, outfit: hair === 'short' ? boys : 'red' }); s.root.position.set(x, 0, z); scene.add(s.root); const n = { s, x, z, hold: 0, mute: 0, say: i, pitch: 205 + i * 47 % 105, talk: 'walk', ...o }; this.list.push(n); return n; };
     PATHS.forEach((p, i) => { const n = add(...p[0], {}); Object.assign(n, { path: p, i: 0, dir: 1, v: 1.25 + i * .06 }); if (i % 2 === 0) { const m = add(p[0][0] + .8, p[0][1] + .7, {}); Object.assign(m, { path: p.map(([x, z]) => [x + .75, z + .7]), i: 0, dir: 1, v: 1.25 + i * .06 }); } });
     for (const k of [0, 13, 15]) Object.assign(add(...loop[k], { outfit: 'summer', bag: null }), { path: loop, closed: true, talk: 'run', i: k, dir: 1, v: 3.6 + (k % 3) * .2 });
     // a ping-pong rally and a kick-about at the hoop
