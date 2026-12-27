@@ -1,6 +1,6 @@
 # 实验 · 夏日午后
 
-在线版：<https://rock3yu.com/SDSZ-Campus/>（推送到 main 后自动发布）
+在线版：<https://sdsz-campus.rock3yu.com/>（推送到 main 后自动发布）
 
 北师大实验中学本部（西城区二龙路 14 号）的可漫步 3D 复刻。Three.js + Vite，纯前端，所有模型都由代码生成。这一版只有室外。
 
