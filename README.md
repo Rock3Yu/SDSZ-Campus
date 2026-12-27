@@ -18,7 +18,34 @@ npm run build    # 输出到 dist/，放到任意静态托管的任意路径即�
 
 ## 一起完善
 
-发现哪里和记忆里不一样，可以[提 issue](https://github.com/Rock3Yu/SDSZ-Campus/issues)，也可以直接提交代码（Pull Request）。有当年的照片最好。
+**发现哪里不对，或者有想法：提 issue**（不用会写代码）
+
+1. 打开 [Issues](https://github.com/Rock3Yu/SDSZ-Campus/issues)，点 New issue。
+2. 写清楚是哪个地方、现在是什么样、应该是什么样。有当年的照片最好，请只传自己拍的或可以公开的，并避开同学的正脸。
+
+**想自己改：提交代码（Pull Request）**
+
+1. 点右上角的 Fork，把仓库复制到自己名下，再下载到电脑：
+
+   ```bash
+   git clone https://github.com/<你的用户名>/SDSZ-Campus.git
+   cd SDSZ-Campus
+   npm install
+   npm run dev
+   ```
+
+2. 新建一个分支，改好后在浏览器里走一遍，确认 `npm run build` 不报错：
+
+   ```bash
+   git checkout -b fix-gate
+   git add .
+   git commit -m "改了什么，一句话写清楚"
+   git push origin fix-gate
+   ```
+
+3. 回到 GitHub，点 Compare & pull request，说明改了什么、依据是什么，最好附一张截图。
+
+一次只改一件事，比较容易看。要改哪个文件，可以看最下面的“代码”一节。
 
 ## 版权说明
 
