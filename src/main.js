@@ -49,7 +49,7 @@ async function build() {
   for (const s of signs) { const t = textTexture(s.text, { color: s.color }), g = new THREE.PlaneGeometry(s.h * t.userData.ratio, s.h); g.setAttribute('kind', new THREE.Float32BufferAttribute(new Float32Array(4), 1)); const m = new THREE.Mesh(g, paint({ map: t, vertexColors: false, sign: true })); m.position.set(s.x, s.y, s.z); m.rotation.y = s.ry; m.receiveShadow = true; scene.add(m); }
   await step('正在种树…'); const pb = new Builder(); props = buildProps(pb, ph, scene, forest); buildEastYard(pb, ph, scene, forest); clock = buildCountdown(pb, ph, scene); put(pb); forest.build();
   await step('正在画街道…'); const ob = new Builder(); buildCity(ob, ph); put(ob); lampGlow(scene);
-  await step('同学们正在下课…'); me = new Student({ outfit: store.get('outfit', 'summer') }); scene.add(me.root); crowd = new Crowd(scene, ph); crowd.emit = (k, x, z) => sound.at(k, x, z); crowd.speak = (n) => sound.say(n.s.root.position.x, n.s.root.position.z, n.line, n.pitch);
+  await step('同学们正在下课…'); { const o = store.get('outfit', 'summer'); me = new Student({ outfit: o, ...LOOK(o) }); } scene.add(me.root); crowd = new Crowd(scene, ph); crowd.emit = (k, x, z) => sound.at(k, x, z); crowd.speak = (n) => sound.say(n.s.root.position.x, n.s.root.position.z, n.line, n.pitch);
   // floating stamps
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#c8372d'; g.beginPath(); g.roundRect(6, 6, 116, 116, 16); g.fill(); g.strokeStyle = '#fff4df'; g.lineWidth = 5; g.strokeRect(19, 19, 90, 90); g.fillStyle = '#fff4df'; g.font = '78px "Ma Shan Zheng",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('印', 64, 68); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   stamps = LANDMARKS.map(l => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.72, .72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, side: THREE.DoubleSide, fog: false })); m.position.set(l.x, 1.5, l.z); m.visible = !got.has(l.id); scene.add(m); return { l, m, pop: 0 }; });
@@ -72,7 +72,8 @@ const up = e => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); pinch
 canvas.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * .0011)); }, { passive: false }); canvas.addEventListener('contextmenu', e => e.preventDefault());
 const zoom = k => { look.dist = clamp(look.dist * k, framing ? 1.5 : 2.4, 16); };
 const jump = () => { if (!P.air && playing) { P.vy = 5.4; P.air = true; } }; $('#jump').addEventListener('pointerdown', jump);
-const wear = () => { const o = Object.keys(OUTFITS), n = o[(o.indexOf(me.outfit) + 1) % o.length]; me.dress(n); store.set('outfit', n); say(OUTFITS[n].name); };
+const LOOK = (o) => OUTFITS[o]?.girl ? { hair: 'girl', h: .97 } : { hair: 'short', h: 1 }; // the red tracksuit is worn by a girl
+const wear = () => { const o = Object.keys(OUTFITS), n = o[(o.indexOf(me.outfit) + 1) % o.length]; Object.assign(me.o, LOOK(n)); me.dress(n); store.set('outfit', n); say(OUTFITS[n].name); };
 const daytime = () => { eveTo = 1 - eveTo; document.body.classList.toggle('dusk', !!eveTo); $('#b-time').setAttribute('aria-label', eveTo ? '换回午后' : '换到傍晚'); if (eveTo) { sound.bell(); say('放学啦'); } else say('午后'); };
 
 // ─── UI ───
