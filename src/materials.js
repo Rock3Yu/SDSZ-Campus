@@ -154,6 +154,10 @@ export function skyMaterial(cloudTex) {
     uniforms: { ...shared, uClouds: { value: cloudTex } },
     vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position,1.); gl_Position = p.xyww; }`,
     fragmentShader: `varying vec3 vD; uniform sampler2D uClouds; uniform float uTime, uDusk; uniform vec3 uSun; ${NOISE}
+      // noise that repeats every n cells sideways, so the sky closes up due west where the azimuth jumps from one end to the other
+      float ring(vec2 p, float n){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float a=mod(i.x,n), b=mod(i.x+1.,n);
+        return mix(mix(h21(vec2(a,i.y)),h21(vec2(b,i.y)),f.x),mix(h21(vec2(a,i.y+1.)),h21(vec2(b,i.y+1.)),f.x),f.y); }
+      vec2 slope(vec2 g){ return vec2(g.x - floor(g.x+.5), g.y); }
       void main(){
         vec3 d = normalize(vD); float el = asin(clamp(d.y,-1.,1.)); float az = atan(d.z,d.x);
         float e = clamp(el/1.2,0.,1.);
@@ -163,11 +167,12 @@ export function skyMaterial(cloudTex) {
         vec3 c = mix(low, mid, smoothstep(0.,.30,e)); c = mix(c, top, smoothstep(.22,.95,e));
         c = mix(c, mix(vec3(1.,.86,.62), vec3(1.,.62,.28), uDusk), pow(toSun,5.)*.42*(1.-e*.5));
         c = mix(c, vec3(1.,.87,.60), uDusk*smoothstep(.9984,.9988,toSun + .0002*(vnoise(d.yz*90.)-.5)));
-        c *= 1. + .035*(vnoise(vec2(az*7.,el*22.))-.5);
+        c *= 1. + .035*(ring(vec2((az/6.2831853+.5)*44.,el*22.),44.)-.5);
         vec2 uv = vec2(az/6.2831853+.5 + uTime*.00035, el/1.15);
-        vec2 w = vec2(vnoise(uv*vec2(160.,46.))-.5, vnoise(uv*vec2(140.,60.)+9.)-.5);
-        uv += w*vec2(.0055,.016) + (vec2(vnoise(uv*vec2(620.,190.)),vnoise(uv*vec2(560.,210.)+4.))-.5)*vec2(.0013,.005);
-        if (el > 0.) { vec4 cl = texture2D(uClouds, uv); vec3 cc = pow(cl.rgb/max(cl.a,.004), vec3(2.2)); cc *= mix(vec3(1.), mix(vec3(.62,.42,.58), vec3(1.05,.62,.42), west), uDusk); c = mix(c, cc, smoothstep(.02,.85,cl.a)); }
+        vec2 w = vec2(ring(uv*vec2(160.,46.),160.)-.5, ring(uv*vec2(140.,60.)+9.,140.)-.5);
+        uv += w*vec2(.0055,.016) + (vec2(ring(uv*vec2(620.,190.),620.),ring(uv*vec2(560.,210.)+4.,560.))-.5)*vec2(.0013,.005);
+        vec2 gx = slope(dFdx(uv)), gy = slope(dFdy(uv)); // without the jump, which would pick the blurriest mip level along the seam
+        if (el > 0.) { vec4 cl = textureGrad(uClouds, uv, gx, gy); vec3 cc = pow(cl.rgb/max(cl.a,.004), vec3(2.2)); cc *= mix(vec3(1.), mix(vec3(.62,.42,.58), vec3(1.05,.62,.42), west), uDusk); c = mix(c, cc, smoothstep(.02,.85,cl.a)); }
         if (el < .02) c = mix(mix(vec3(.62,.80,.86), vec3(.66,.42,.38), uDusk), c, smoothstep(-.10,.02,el));
         gl_FragColor = vec4(c,1.);
         #include <colorspace_fragment>
