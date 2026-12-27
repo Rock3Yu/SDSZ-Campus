@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+
+# 别人拍的照片和卫星图只留在本机，仓库里只放来源说明
+参考资料/*
+!参考资料/来源.md
+
+.claude/settings.local.json
+.env*
+*.log

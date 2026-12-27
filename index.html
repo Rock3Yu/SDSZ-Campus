@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>实验 · 夏日午后</title>
+<meta name="description" content="可以走进去的北师大实验中学本部校园">
+<meta name="theme-color" content="#2f86d6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 1h12l9 9v12l-9 9H10l-9-9V10z' fill='%23343a52'/%3E%3Cpath d='M7 23 16 9l9 14M11.500 25 16 17.500 20.500 25' fill='none' stroke='%23edd49c' stroke-width='2.600'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/mashan-subset.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="三维校园，用方向键或 WASD 走动"></canvas>
+
+<section id="intro">
+  <div class="title"><h1>实验<i></i>夏日午后</h1><p>北京师范大学附属实验中学 · 本部校园</p></div>
+  <div class="go"><button id="start" disabled>正在铺操场…</button>
+  <p class="keys desk"><b>WASD</b> 走动　<b>Shift</b> 跑　<b>空格</b> 跳　<b>拖动</b> 转视角　<b>M</b> 地图</p>
+  <p class="keys touch">左半屏拖动走路，右半屏拖动转视角</p></div>
+</section>
+
+<nav id="hud" hidden>
+  <button id="b-sound" aria-label="声音" title="声音"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9q3 3 0 6M18.500 6.500q5.500 5.500 0 11"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+  <button id="b-map" aria-label="地图" title="地图 (M)"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></button>
+  <button id="b-photo" aria-label="拍照" title="拍照 (P)"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.600"/></svg></button>
+  <button id="b-time" aria-label="换到傍晚" title="午后 / 傍晚 (T)"><svg viewBox="0 0 24 24"><g class="noon"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></g><g class="eve"><path d="M7 15a5 5 0 0 1 10 0M3 15h18M7 19h10M12 5v2.500M4.800 8.300l1.700 1.500M19.200 8.300l-1.700 1.500"/></g></svg></button>
+  <button id="b-wear" aria-label="换校服" title="换校服 (C)"><svg viewBox="0 0 24 24"><path d="M8 4 3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3q-4 4-8 0z"/></svg></button>
+  <button id="b-info" aria-label="关于" title="关于"><svg viewBox="0 0 24 24"><path d="M12 11v7M12 6.500v.500"/></svg></button>
+  <button id="count" aria-label="打卡进度" title="打卡进度">0/16</button>
+</nav>
+<div id="bubble" aria-hidden="true"></div>
+<div id="where" aria-live="polite"></div>
+<div id="card" aria-live="polite"><span class="seal"></span><div><h2></h2><p></p></div></div>
+<div id="stick"><i></i></div><button id="jump" aria-label="跳">跳</button>
+
+<div id="flash"></div>
+<div id="finder" hidden><i></i><i></i><i></i><i></i><p>拖动转视角，滚轮或双指拉近</p><div class="bar"><button id="p-pose">站好</button><button id="p-snap" aria-label="拍照"></button><button id="p-exit">退出</button></div></div>
+
+<div id="map" class="sheet" hidden><div class="paper"><header><h2>校园地图</h2><button class="close" aria-label="关闭">×</button></header><div class="scroll"><div class="canvas"><canvas></canvas><div class="pins"></div></div></div><p class="tip">点名字就能走过去。红色是已经打过卡的地方。</p><button id="b-card" class="act" hidden>看纪念明信片</button></div></div>
+<div id="shot" class="sheet" hidden><div class="paper pic"><header><h2>拍好了</h2><button class="close" aria-label="关闭">×</button></header><img alt="刚拍的照片"><div class="acts"><button class="act" id="s-save">保存照片</button><button class="act plain" id="s-again">再拍一张</button></div><p class="fine hint">手机上也可以长按图片保存。</p></div></div>
+<div id="post" class="sheet" hidden><div class="paper pic"><header><h2>纪念明信片</h2><button class="close" aria-label="关闭">×</button></header><img alt="纪念明信片"><label>写一句话<input id="c-text" maxlength="48" autocomplete="off" placeholder="写给同学、老师，或者自己"></label><div class="acts"><button class="act" id="c-save">保存明信片</button><button class="act plain" id="c-photo">换张照片</button></div><p class="fine hint">画面用的是你最近拍的一张照片。手机上也可以长按图片保存。</p></div></div>
+<div id="info" class="sheet" hidden><div class="paper narrow"><header><h2>关于</h2><button class="close" aria-label="关闭">×</button></header>
+  <p>这是北师大实验中学本部的一个手工复刻，只有室外，教学楼暂时进不去。</p>
+  <p>平面尺寸来自 OpenStreetMap 和卫星影像，楼的样子参考了学校官网的 720° 全景。东侧是 2017–2020 年国际部还在时的东小院，和现在不一样。</p>
+  <p>右边的按钮可以拍照、切换午后和傍晚、换校服。键盘上是 P、T、C。</p>
+  <p>楼的背面、内院和部分树木没有找到照片，是推测的。</p>
+  <p class="fine">非官方作品。地图数据 © OpenStreetMap contributors（ODbL）。标题字体 Ma Shan Zheng（OFL）。风格致敬 Vicente Lucendo 的 <a href="https://summer-afternoon.vlucendo.com/" target="_blank" rel="noopener">Summer Afternoon</a>。</p></div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
