@@ -2,8 +2,6 @@ node_modules
 dist
 .DS_Store
 
-# 能看清学生正脸的两张官网图只留在本机
-参考资料/2-校门和官网图片/官网首页-*.png
 
 .claude/settings.local.json
 .env*
