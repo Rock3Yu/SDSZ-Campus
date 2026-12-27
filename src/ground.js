@@ -55,7 +55,7 @@ export function buildGround(b) {
   b.prism(arc(34, -5, 5, 0, Math.PI * 2, 28).slice(0, -1), .05, .05, '#b0a493', K.PAVER); b.rect(45, -9.4, 55, -.6, .052, '#a79b8c', K.PAVER);
   // ── plaza beds
   b.box(89, 0, -7, 96, .28, 12, '#b7b2a6', K.PLAIN, { top: '#86a558', topKind: K.GRASS }); b.box(79, 0, -13, 81.6, .22, 7, '#b7b2a6', K.PLAIN, { top: '#86a558', topKind: K.GRASS });
-  b.rect(117.4, -9, 124.6, 6, .03, '#86a558', K.GRASS); b.rect(-146.6, 14.6, -128, 20.4, .03, '#86a558', K.GRASS); b.rect(-126, 17.2, -96, 19.4, .03, '#a7a294', K.PLAIN);
+  b.rect(-146.6, 14.6, -128, 20.4, .03, '#86a558', K.GRASS); b.rect(-126, 17.2, -96, 19.4, .03, '#a7a294', K.PLAIN);
   b.rect(-80, 21, -23, 27.4, .03, '#86a558', K.GRASS); b.rect(6, 22, 51, 24.7, .03, '#8b8a72', K.GRASS); b.rect(73, 54.5, 131, 59.5, .03, '#7f9e55', K.GRASS); b.rect(-146.5, -49, -134, -30, .03, '#86a558', K.GRASS);
   // drains, manholes
   for (const [x, z] of [[-138, -2], [101, 8], [30, 20], [-3, 12], [66, 21], [108, 22], [168.4, -3], [164, 18]]) {

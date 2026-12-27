@@ -26,6 +26,22 @@ const TYPES = {
   maple(r) { const b = new Builder(), t = trunk(b, 2.8, .15, .1, '#6b4f44', .2); for (let i = 0; i < 5; i++) { const a = i / 4 * 6.283 + r(), d = i === 4 ? 0 : 1.15; clump(b, r, Math.cos(a) * d, 3.5 + r() * .8 + (i === 4 ? .8 : 0), Math.sin(a) * d, 1.15 + r() * .35, .8, '#3f7f52', '#a6c257', 2.6, 5.6, 22); } return b; },
   pine(r) { const b = new Builder(); let p = V(0, 0, 0); for (const q of [V(.35, 1.3, .1), V(-.1, 2.5, .2), V(.3, 3.8, -.1)]) { b.bar(p, q, .13, '#75584a', 6); p = q; } for (const [x, y, z, s] of [[1.1, 1.9, .3, 1], [-1, 2.6, -.3, 1.1], [.6, 3.3, -.8, 1], [-.4, 3.7, .7, .9], [.3, 4.4, 0, 1.2]]) { b.bar(V(0, y - .35, 0), V(x, y, z), .06, '#75584a', 5); clump(b, r, x, y, z, s, .34, '#235a4c', '#5d9455', 1.6, 4.8, 14); } return b; },
   shrub(r) { const b = new Builder(); for (let i = 0; i < 4; i++) clump(b, r, (r() - .5) * 1.1, .5 + r() * .25, (r() - .5) * 1.1, .55 + r() * .25, .85, '#28665a', '#6fa552', .1, 1.4, 12); return b; },
+  /** a tuft of thin culms, bare low down, with drooping fans of narrow leaves above */
+  bamboo(r) {
+    const b = new Builder();
+    for (let i = 0; i < 9; i++) {
+      const a = r() * 6.283, d = Math.sqrt(r()) * .55, h = 1.75 + r() * 1.15, lean = .12 + r() * .3, x = Math.cos(a) * d, z = Math.sin(a) * d, at = t => V(x + Math.cos(a) * lean * t * t, h * t, z + Math.sin(a) * lean * t * t), c = ['#7d9a4c', '#93a856', '#648a4a'][i % 3];
+      b.bar(at(0), at(.55), .021, c, 4); b.bar(at(.55), at(1), .014, c, 4);
+      for (let k = 0; k < 7; k++) {
+        const p = at(.24 + k * .125 + r() * .05), q = r() * 6.283, o = p.clone().add(V(Math.cos(q) * .2, .05, Math.sin(q) * .2)), n = V(Math.cos(q), .7, Math.sin(q)).normalize();
+        for (let j = 0; j < 5; j++) {
+          const w = q + (j - 2) * .55 + (r() - .5) * .3, l = .3 + r() * .2, dir = V(Math.cos(w), -.25 - r() * .75, Math.sin(w)).normalize(), s = V(-Math.sin(w), 0, Math.cos(w)).multiplyScalar(.042 + r() * .016), m = o.clone().addScaledVector(dir, l * .3), e = o.clone().addScaledVector(dir, l), A = m.clone().add(s), B = m.clone().sub(s), col = mixC('#235b45', '#93bf55', (p.y - .35) / 2.3 + (r() - .5) * .3);
+          b.tri(A, B, e, col, K.LEAF, n); b.tri(B, A, e, col, K.LEAF, n); b.tri(B, A, o, col, K.LEAF, n); b.tri(A, B, o, col, K.LEAF, n);
+        }
+      }
+    }
+    return b;
+  },
   pot(r) { const b = new Builder(); b.cyl(0, 0, 0, .62, .36, .48, 6, '#2f7d5b'); b.cyl(0, 0, .5, .6, .5, .5, 6, '#c8a14e'); b.bar(V(0, .6, 0), V(.05, 1.2, 0), .05, '#6d5747', 5); clump(b, r, 0, 1.55, 0, .62, .85, '#337a55', '#8fbd55', .9, 2.2, 16); return b; },
   palm(r) { const b = new Builder(); b.cyl(0, 0, 0, .7, .42, .56, 6, '#2b7a59'); b.cyl(0, 0, .7, 1.5, .17, .13, 7, '#6b4d3a'); for (let i = 0; i < 16; i++) { const a = i * 2.4, el = .25 + (i % 4) * .33, L = 1.5, d = V(Math.cos(a), 0, Math.sin(a)), s = V(-d.z, 0, d.x); let p = V(0, 1.45, 0), up = el; for (let k = 0; k < 4; k++) { const q = p.clone().addScaledVector(d, L / 4 * Math.cos(up)).add(V(0, L / 4 * Math.sin(up), 0)), w = [.05, .17, .16, .1, 0]; const c = i % 3 ? '#4f9355' : '#7db157', A = p.clone().addScaledVector(s, w[k]), B = p.clone().addScaledVector(s, -w[k]), C = q.clone().addScaledVector(s, -w[k + 1]), D = q.clone().addScaledVector(s, w[k + 1]); b.quad(A, B, C, D, c, K.LEAF); b.quad(D, C, B, A, c, K.LEAF); p = q; up -= .42; } } return b; },
   tuft(r) { const b = new Builder(); for (let i = 0; i < 7; i++) { const a = r() * 6.283, x = (r() - .5) * .4, z = (r() - .5) * .4, h = .16 + r() * .2, l = .1; const A = V(x, 0, z), B = V(x + Math.cos(a) * .06, 0, z + Math.sin(a) * .06), C = V(x + Math.cos(a + 1) * l, h, z + Math.sin(a + 1) * l), c = r() > .5 ? '#7fae52' : '#a4c25c'; b.tri(A, B, C, c, K.PLAIN, V(0, 1, 0)); b.tri(B, A, C, c, K.PLAIN, V(0, 1, 0)); } return b; },
